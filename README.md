@@ -485,3 +485,179 @@
       echo "myvar is set to $myvar."
     fi
     ```
+
+## Advanced Bash Tutorial
+
+51. Strict Mode (Safer Scripts):
+    ```bash
+    #!/bin/bash
+    set -euo pipefail
+    IFS=$'\n\t'
+    ```
+
+52. Using Arrays with Indices and Associative Arrays:
+    ```bash
+    #!/bin/bash
+    declare -a nums=(10 20 30)
+    echo "Index 1: ${nums[1]}"
+
+    declare -A colors=([apple]=red [banana]=yellow)
+    echo "Apple color: ${colors[apple]}"
+    ```
+
+53. Here-Documents and Here-Strings:
+    ```bash
+    #!/bin/bash
+    cat <<'EOF' > config.txt
+    key=value
+    path=/var/app
+    EOF
+
+    read -r line <<< "single line input"
+    echo "$line"
+    ```
+
+54. Robust Filename Handling (Null Delimited):
+    ```bash
+    #!/bin/bash
+    find . -type f -print0 | while IFS= read -r -d '' file; do
+      echo "Found: $file"
+    done
+    ```
+
+55. Safer Temporary Directories:
+    ```bash
+    #!/bin/bash
+    tmpdir=$(mktemp -d)
+    trap 'rm -rf "$tmpdir"' EXIT
+    echo "Working in $tmpdir"
+    ```
+
+56. Parallel Execution with xargs:
+    ```bash
+    #!/bin/bash
+    printf '%s\n' *.log | xargs -n 1 -P 4 gzip
+    ```
+
+57. Command Substitution vs. Process Substitution:
+    ```bash
+    #!/bin/bash
+    count=$(wc -l < file.txt)
+    diff <(sort file_a.txt) <(sort file_b.txt)
+    ```
+
+58. Checking Exit Codes in Pipelines:
+    ```bash
+    #!/bin/bash
+    set -o pipefail
+    false | true
+    echo "Pipeline exit code: $?"
+    ```
+
+59. Functions with Local Variables:
+    ```bash
+    #!/bin/bash
+    greet() {
+      local name="$1"
+      echo "Hello, $name"
+    }
+    greet "Sam"
+    ```
+
+60. Signal Handling (Cleanup on Interrupt):
+    ```bash
+    #!/bin/bash
+    cleanup() {
+      echo "Cleaning up..."
+    }
+    trap cleanup INT TERM
+    sleep 30
+    ```
+
+61. Using coprocess for Async Tasks:
+    ```bash
+    #!/bin/bash
+    coproc worker { while read -r line; do echo "Got: $line"; done; }
+    echo "Hello" >&"${worker[1]}"
+    read -r reply <&"${worker[0]}"
+    echo "$reply"
+    ```
+
+62. Formatting Output with printf:
+    ```bash
+    #!/bin/bash
+    printf "Name: %-10s Age: %02d\n" "Alice" 7
+    ```
+
+63. JSON Parsing with jq:
+    ```bash
+    #!/bin/bash
+    echo '{"name":"Alex","role":"dev"}' | jq -r '.name'
+    ```
+
+64. Safer Globbing with shopt:
+    ```bash
+    #!/bin/bash
+    shopt -s nullglob
+    for file in *.csv; do
+      echo "CSV: $file"
+    done
+    ```
+
+65. Readonly Variables and Functions:
+    ```bash
+    #!/bin/bash
+    readonly api_url="https://example.com"
+    readonly -f my_function
+    ```
+
+66. Using getopts with Long Options (Manual Parsing):
+    ```bash
+    #!/bin/bash
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --env=*)
+          env="${1#*=}"
+          ;;
+        --env)
+          env="$2"
+          shift
+          ;;
+        *)
+          echo "Unknown option: $1" >&2
+          exit 1
+          ;;
+      esac
+      shift
+    done
+    echo "Environment: $env"
+    ```
+
+67. Using timeout to Limit Command Runtime:
+    ```bash
+    #!/bin/bash
+    timeout 5s long_running_command
+    ```
+
+68. Debugging with PS4:
+    ```bash
+    #!/bin/bash
+    PS4='+ ${BASH_SOURCE}:${LINENO}:${FUNCNAME[0]}: '
+    set -x
+    echo "Debugging output"
+    ```
+
+69. Creating Named Pipes (FIFOs):
+    ```bash
+    #!/bin/bash
+    mkfifo mypipe
+    echo "data" > mypipe &
+    cat < mypipe
+    rm mypipe
+    ```
+
+70. Profiling a Script with time:
+    ```bash
+    #!/bin/bash
+    time ./myscript.sh
+    ```
